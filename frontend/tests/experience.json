@@ -1,0 +1,16 @@
+{
+  "tests": [
+    {
+      "name": "Text request builds a live canvas",
+      "steps": [
+        { "action": "goto", "url": "/" },
+        { "action": "assert_text", "selector": "h1", "text": "Make space for what matters." },
+        { "action": "fill", "selector": "input[aria-label='Ask Custom Jev UI']", "value": "Show my spending trend over the last 50 days" },
+        { "action": "click", "selector": "button[aria-label='Send request']" },
+        { "action": "wait_for_selector", "selector": ".canvas-grid .block" },
+        { "action": "assert_visible", "selector": ".component-count" },
+        { "action": "screenshot", "name": "live-canvas" }
+      ]
+    }
+  ]
+}

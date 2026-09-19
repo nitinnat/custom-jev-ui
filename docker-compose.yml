@@ -1,0 +1,30 @@
+name: custom-jev-ui
+
+services:
+  planner:
+    build: ./backend
+    environment:
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
+      SERVICE_OPENAPI_URL: ${SERVICE_OPENAPI_URL:-http://toy-api:8001/openapi.json}
+      SERVICE_BASE_URL: ${SERVICE_BASE_URL:-http://toy-api:8001}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    depends_on:
+      toy-api:
+        condition: service_healthy
+  toy-api:
+    build: ./backend
+    command: poetry run uvicorn custom_jev_ui.toy_api:app --host 0.0.0.0 --port 8001
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/openapi.json')"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - planner
