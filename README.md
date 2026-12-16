@@ -2,6 +2,8 @@
 
 ### Bring the backend. Custom Jev UI will figure out the interface.
 
+![Asking for a finance dashboard, then revising it in conversation](docs/screenshots/demo.gif)
+
 Most backends already know how to do useful things. They can find orders, analyze spending, update records, run reports, or manage an entire business. But giving people a good way to use those capabilities usually means building and maintaining another application by hand.
 
 Custom Jev UI is an open-source experiment built around a simple idea: **if a backend can describe its APIs, it should not need a custom-built interface for every use case.** Point Custom Jev UI at an API specification—starting with OpenAPI—and it turns the available operations into a customizable UI layer.
@@ -9,6 +11,13 @@ Custom Jev UI is an open-source experiment built around a simple idea: **if a ba
 A user can ask for what they need in plain language: a dashboard, a searchable workspace, a focused record viewer, an action form, or something the product team never thought to prebuild. [TypeSafe Jev](https://typesafe.ai/) chooses from trusted API operations, UI components, layouts, and visual styles. Custom Jev UI validates those choices, fetches the data, and assembles the experience at runtime. The user can keep talking to it, and the interface can keep changing with the conversation.
 
 The long-term goal is straightforward: **give any backend with a useful API specification a rich, adaptable frontend without requiring its team to build one from scratch.**
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/revision.jpg" alt="Generated finance overview with category chart, daily trend and transactions table"/><br/><i>"Show me spending by category this quarter with the largest transactions", then "Add a trend chart". Every block is bound to a real operation from the sample service's OpenAPI spec.</i></td>
+<td width="50%"><img src="docs/screenshots/explorer.jpg" alt="Dense dark workspace for browsing transactions"/><br/><i>"Show recent transactions in a dense dark workspace with sidebar navigation and record inspection". Same API, a different interface.</i></td>
+</tr>
+</table>
 
 > [!WARNING]
 > **Custom Jev UI is a work in progress.** It is suitable for local experimentation with sample or non-sensitive services. Authentication, end-user authorization, tenant isolation, and several production safeguards are still under development. Do not connect it to sensitive or production systems yet.
