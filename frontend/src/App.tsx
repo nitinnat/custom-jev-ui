@@ -15,6 +15,7 @@ export default function App() {
   const [showInspector, setShowInspector] = useState(false)
   const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({})
   const [actionResults, setActionResults] = useState<Record<string, string>>({})
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
   const examples = catalog?.operations.filter(operation => operation.method === 'GET').slice(0, 4).map(operation => operation.description) ?? []
   const design = experience?.plan.design
   const shell = experience?.plan.shell
@@ -87,7 +88,7 @@ export default function App() {
     <button onClick={() => setShowInspector(value => !value)}><Command size={18} /><span>Decision inspector</span></button>
   </nav>
 
-  return <div className="adaptive-app" data-presentation={hasPresentation || undefined} data-palette={design?.palette ?? 'violet'} data-appearance={design?.appearance ?? 'light'} data-density={design?.density ?? 'comfortable'} data-surface={design?.surface ?? 'cards'} data-typography={design?.typography ?? 'geometric'} data-corners={design?.corners ?? 'moderate'} data-navigation={navigation} data-header={header} data-composer={composer}>
+  return <div ref={setRoot} className="adaptive-app" data-presentation={hasPresentation || undefined} data-palette={design?.palette ?? 'violet'} data-appearance={design?.appearance ?? 'light'} data-density={design?.density ?? 'comfortable'} data-surface={design?.surface ?? 'cards'} data-typography={design?.typography ?? 'geometric'} data-corners={design?.corners ?? 'moderate'} data-navigation={navigation} data-header={header} data-composer={composer}>
     {(navigation === 'sidebar' || navigation === 'rail') && <aside className="side-navigation">{brand}<div className="service-name">{catalog?.service ?? 'Connected service'}</div>{nav}</aside>}
     <div className="page-column">
       <div className="global-bar">{navigation !== 'sidebar' && navigation !== 'rail' && brand}<div className="global-status"><span className="status-dot" />{catalog ? `${catalog.operations.length} API operations connected` : 'Connecting service'}</div>{(navigation === 'top' || navigation === 'minimal') && nav}</div>
@@ -96,7 +97,7 @@ export default function App() {
         {composer === 'top' && !hasPresentation && <div className="command-region">{command}</div>}
         {error && <div className="error-banner" role="alert">{error}</div>}
         {!experience && <section className="welcome"><div className="welcome-icon"><Blocks size={30} /></div><h2>Make this workspace yours.</h2><p>The layout, navigation, visual style, components, and API bindings can change with your request.</p><div className="suggestions">{examples.map(example => <button key={example} onClick={() => void submit(example)}>{example}<ArrowRight size={16} /></button>)}</div></section>}
-        {experience && <section className={hasPresentation ? 'experience presentation-experience' : 'experience'}>{!hasPresentation && <div className="canvas-heading"><div className="eyebrow">COMPOSED VIEW · {experience.plan.components.length} BLOCKS</div><button onClick={() => setShowInspector(value => !value)}>Inspect decisions <ArrowRight size={14} /></button></div>}{experience.plan.components.length ? <Renderer composition={experience.plan.shell?.composition} inspection={experience.plan.shell?.inspection} components={experience.plan.components} data={experience.data} catalog={catalog} drafts={drafts} actionResults={actionResults} onDraftChange={onDraftChange} onAction={node => void onAction(node)} /> : <div className="empty-view"><h2>That view is not available.</h2><p>Try a capability exposed by the connected service.</p></div>}</section>}
+        {experience && <section className={hasPresentation ? 'experience presentation-experience' : 'experience'}>{!hasPresentation && <div className="canvas-heading"><div className="eyebrow">COMPOSED VIEW · {experience.plan.components.length} BLOCKS</div><button onClick={() => setShowInspector(value => !value)}>Inspect decisions <ArrowRight size={14} /></button></div>}{experience.plan.components.length ? <Renderer portal={root} composition={experience.plan.shell?.composition} inspection={experience.plan.shell?.inspection} components={experience.plan.components} data={experience.data} catalog={catalog} drafts={drafts} actionResults={actionResults} onDraftChange={onDraftChange} onAction={node => void onAction(node)} /> : <div className="empty-view"><h2>That view is not available.</h2><p>Try a capability exposed by the connected service.</p></div>}</section>}
         {showInspector && <div className="inspector"><h3>Decision inspector</h3><pre>{JSON.stringify({ diagnostics: experience?.diagnostics, plan: experience?.plan }, null, 2)}</pre></div>}
       </main>
       {!hasPresentation && composer === 'dock' && <div className="composer-dock">{command}</div>}

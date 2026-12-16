@@ -28,6 +28,7 @@ const palette = ['#635bff', '#27b4a8', '#f2a75b', '#eb7189', '#7f93c7']
 type RendererProps = {
   composition?: string
   inspection?: string
+  portal: HTMLElement | null
   components: PlanNode[]
   data: Record<string, unknown>
   catalog: Catalog | null
@@ -37,7 +38,7 @@ type RendererProps = {
   onAction: (node: PlanNode) => void
 }
 
-type ContentProps = Pick<RendererProps, 'catalog' | 'drafts' | 'actionResults' | 'onDraftChange' | 'onAction' | 'inspection'> & { node: PlanNode; data: unknown }
+type ContentProps = Pick<RendererProps, 'catalog' | 'drafts' | 'actionResults' | 'onDraftChange' | 'onAction' | 'inspection' | 'portal'> & { node: PlanNode; data: unknown }
 
 function componentLabel(type: string) {
   if (type === 'metrics' || type === 'detail') return 'Overview'
@@ -46,7 +47,7 @@ function componentLabel(type: string) {
   return 'Explore'
 }
 
-function Content({ node, data, catalog, drafts, actionResults, onDraftChange, onAction, inspection }: ContentProps) {
+function Content({ node, data, catalog, drafts, actionResults, onDraftChange, onAction, inspection, portal }: ContentProps) {
   if (node.type === 'form') {
     const fields = catalog?.operations.find(operation => operation.id === node.operationId)?.requestFields ?? []
     return <form className="action-form" onSubmit={event => { event.preventDefault(); onAction(node) }}>
@@ -77,7 +78,7 @@ function Content({ node, data, catalog, drafts, actionResults, onDraftChange, on
   }
   if (!Array.isArray(data) || data.length === 0) return <div className="state">No matching data for this view.</div>
   const rows = data as Record<string, unknown>[]
-  if (node.type === 'table' || node.type === 'list' || node.type === 'cards' || node.type === 'timeline') return <DataExplorer rows={rows} variant={node.type} inspection={inspection} format={format} />
+  if (node.type === 'table' || node.type === 'list' || node.type === 'cards' || node.type === 'timeline') return <DataExplorer rows={rows} variant={node.type} inspection={inspection} portal={portal} format={format} />
   const x = node.fields.x
   const y = node.fields.y
   if (!x || !y) return <div className="state">This chart has no compatible fields.</div>
@@ -100,7 +101,7 @@ function Content({ node, data, catalog, drafts, actionResults, onDraftChange, on
     <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip formatter={item => format(item, y)} /><Line dataKey={y} stroke="var(--accent)" strokeWidth={3} dot={false} isAnimationActive={false} /></LineChart></ResponsiveContainer></div>
 }
 
-export default function Renderer({ composition = 'grid', inspection, components, data, catalog, drafts, actionResults, onDraftChange, onAction }: RendererProps) {
+export default function Renderer({ composition = 'grid', inspection, portal, components, data, catalog, drafts, actionResults, onDraftChange, onAction }: RendererProps) {
   const order: Record<string, number> = { 'mega-nav': 0, announcement: 1, hero: 2, 'logo-cloud': 3, 'stat-strip': 4, 'feature-grid': 5, 'media-panel': 6, steps: 7, 'pricing-table': 8, 'comparison-table': 9, testimonial: 10, carousel: 11, 'article-grid': 12, faq: 13, 'cta-banner': 14, footer: 15 }
   const arranged = [...components].sort((a, b) => {
     const aPresentation = a.operationId === '__presentation__'
@@ -113,7 +114,7 @@ export default function Renderer({ composition = 'grid', inspection, components,
   </section> : <section className={`block span-${node.layout.width} height-${node.layout.height} treatment-${node.treatment ?? 'standard'}`} key={node.id}>
     <header className="block-header"><div className="block-icon">{node.type.includes('chart') ? <Activity size={18} /> : node.type === 'table' ? <Table2 size={18} /> : <Database size={18} />}</div>
       <div><span className="block-kicker">{componentLabel(node.type)}</span><h3>{node.title}</h3></div></header>
-    <Content node={node} data={data[node.id]} catalog={catalog} drafts={drafts} actionResults={actionResults} onDraftChange={onDraftChange} onAction={onAction} inspection={inspection} />
+    <Content node={node} data={data[node.id]} catalog={catalog} drafts={drafts} actionResults={actionResults} onDraftChange={onDraftChange} onAction={onAction} inspection={inspection} portal={portal} />
   </section>
   const hasPresentation = arranged.some(node => node.operationId === '__presentation__')
   if (!hasPresentation && composition === 'tabs' && arranged.length > 1) return <Tabs defaultValue={arranged[0].id} className="composed-tabs"><TabsList>{arranged.map(node => <TabsTrigger key={node.id} value={node.id}>{node.type.replaceAll('-', ' ')}</TabsTrigger>)}</TabsList>{arranged.map(node => <TabsContent key={node.id} value={node.id}>{block(node)}</TabsContent>)}</Tabs>

@@ -23,4 +23,4 @@
 .block:has(.metrics){min-height:0}.canvas-grid>.span-half:has(+.span-full),.canvas-grid>.span-third:has(+.span-full){grid-column:span 6}.explorer-list{grid-template-columns:repeat(2,minmax(0,1fr))}.logo-cloud{text-transform:capitalize}
 @media(max-width:760px){.explorer-list{grid-template-columns:1fr}.canvas-grid>.span-half:has(+.span-full),.canvas-grid>.span-third:has(+.span-full){grid-column:1}}
 
-.new-view{white-space:nowrap}.record-panel{background:#fff!important;color:#1f2233!important;border-color:#e2e5ef!important}.record-panel .details span{color:#747b91}.record-panel .details strong{color:#1f2233}.record-panel .details>div{border-color:#e2e5ef}
+.new-view{white-space:nowrap}.record-panel{color:var(--text);border-color:var(--border)}
