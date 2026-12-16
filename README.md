@@ -14,7 +14,7 @@ The long-term goal is straightforward: **give any backend with a useful API spec
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/revision.jpg" alt="Generated finance overview with category chart, daily trend and transactions table"/><br/><i>"Show me spending by category this quarter with the largest transactions", then "Add a trend chart". Every block is bound to a real operation from the sample service's OpenAPI spec.</i></td>
+<td width="50%"><img src="docs/screenshots/revision.jpg" alt="Generated finance overview with category chart, daily trend and transactions table"/><br/><i>"Show me spending by category this quarter with the largest transactions", then "Add a monthly trend chart and make it more compact". Every block is bound to a real operation from the sample service's OpenAPI spec.</i></td>
 <td width="50%"><img src="docs/screenshots/explorer.jpg" alt="Dense dark workspace for browsing transactions"/><br/><i>"Show recent transactions in a dense dark workspace with sidebar navigation and record inspection". Same API, a different interface.</i></td>
 </tr>
 </table>
