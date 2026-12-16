@@ -24,6 +24,7 @@ import { formatter } from '../lib/format'
 import type { Catalog, PlanNode } from '../lib/types'
 
 const palette = ['#635bff', '#27b4a8', '#f2a75b', '#eb7189', '#7f93c7']
+const chartMargin = { top: 12, right: 32, bottom: 8, left: 0 }
 
 type RendererProps = {
   composition?: string
@@ -90,14 +91,14 @@ function Content({ node, data, catalog, drafts, actionResults, onDraftChange, on
       </Pie><Tooltip formatter={item => format(item, y)} /><Legend iconType="circle" iconSize={8} /></PieChart></ResponsiveContainer></div>
   }
   if (node.type === 'bar-chart') {
-    return <div className="chart" role="img" aria-label={`${node.title} bar chart`}><ResponsiveContainer width="100%" height="100%"><BarChart data={chartRows} margin={{ top: 12, right: 12, bottom: 8, left: 0 }}>
+    return <div className="chart" role="img" aria-label={`${node.title} bar chart`}><ResponsiveContainer width="100%" height="100%"><BarChart data={chartRows} margin={chartMargin}>
       <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip formatter={item => format(item, y)} /><Bar dataKey={y} fill="var(--accent)" radius={[5, 5, 0, 0]} isAnimationActive={false} /></BarChart></ResponsiveContainer></div>
   }
   if (node.type === 'area-chart') {
-    return <div className="chart" role="img" aria-label={`${node.title} area chart`}><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartRows} margin={{ top: 12, right: 12, bottom: 8, left: 0 }}>
+    return <div className="chart" role="img" aria-label={`${node.title} area chart`}><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartRows} margin={chartMargin}>
       <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip formatter={item => format(item, y)} /><Area dataKey={y} stroke="var(--accent)" fill="var(--accent-soft)" strokeWidth={3} isAnimationActive={false} /></AreaChart></ResponsiveContainer></div>
   }
-  return <div className="chart" role="img" aria-label={`${node.title} line chart`}><ResponsiveContainer width="100%" height="100%"><LineChart data={chartRows} margin={{ top: 12, right: 12, bottom: 8, left: 0 }}>
+  return <div className="chart" role="img" aria-label={`${node.title} line chart`}><ResponsiveContainer width="100%" height="100%"><LineChart data={chartRows} margin={chartMargin}>
     <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip formatter={item => format(item, y)} /><Line dataKey={y} stroke="var(--accent)" strokeWidth={3} dot={false} isAnimationActive={false} /></LineChart></ResponsiveContainer></div>
 }
 
