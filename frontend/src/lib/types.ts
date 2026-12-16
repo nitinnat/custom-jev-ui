@@ -24,6 +24,6 @@ export type Experience = {
 
 export type Catalog = {
   service: string
-  operations: { id: string; method: string; description: string; requestFields: { name: string; kind: string }[] }[]
+  operations: { id: string; method: string; description: string; fields: { name: string; kind: string; currency: string | null }[]; requestFields: { name: string; kind: string }[] }[]
   components: string[]
 }

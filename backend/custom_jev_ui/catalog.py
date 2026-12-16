@@ -8,6 +8,7 @@ from custom_jev_ui.components import COMPONENTS, PRESENTATION_COMPONENTS
 class Field:
     name: str
     kind: str
+    currency: str | None = None
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,10 @@ def kind(schema: dict[str, Any], document: dict[str, Any]) -> str:
     return item.get("type", "unknown")
 
 
+def field(name: str, schema: dict[str, Any], document: dict[str, Any]) -> Field:
+    return Field(name, kind(schema, document), resolve(schema, document).get("x-currency"))
+
+
 def parse_openapi(document: dict[str, Any]) -> dict[str, Operation]:
     operations: dict[str, Operation] = {}
     for path, path_item in document.get("paths", {}).items():
@@ -81,16 +86,10 @@ def parse_openapi(document: dict[str, Any]) -> dict[str, Operation]:
             shape = resolve(response_schema, document)
             response_kind = shape.get("type", "unknown")
             item_shape = resolve(shape.get("items", {}), document) if response_kind == "array" else shape
-            fields = tuple(
-                Field(name, kind(field_schema, document))
-                for name, field_schema in item_shape.get("properties", {}).items()
-            )
+            fields = tuple(field(name, field_schema, document) for name, field_schema in item_shape.get("properties", {}).items())
             body_schema = definition.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
             body_shape = resolve(body_schema, document)
-            request_fields = tuple(
-                Field(name, kind(field_schema, document))
-                for name, field_schema in body_shape.get("properties", {}).items()
-            )
+            request_fields = tuple(field(name, field_schema, document) for name, field_schema in body_shape.get("properties", {}).items())
             parameters = []
             for raw in definition.get("parameters", []):
                 parameter = resolve(raw, document)

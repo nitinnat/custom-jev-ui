@@ -1,12 +1,13 @@
 from datetime import date, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 app = FastAPI(title="Sample Finance Service", version="1.0.0")
 
 Category = Literal["Groceries", "Dining", "Travel", "Shopping", "Utilities"]
+Money = Annotated[float, Field(json_schema_extra={"x-currency": "USD"})]
 CATEGORIES: tuple[Category, ...] = ("Groceries", "Dining", "Travel", "Shopping", "Utilities")
 MERCHANTS = ("Market", "Cafe", "Transit", "Store", "Power")
 
@@ -16,24 +17,24 @@ class Transaction(BaseModel):
     date: date
     merchant: str
     category: Category
-    amount: float
+    amount: Money
 
 
 class Summary(BaseModel):
-    total: float
-    average: float
+    total: Money
+    average: Money
     count: int
     period_days: int
 
 
 class TrendPoint(BaseModel):
     date: date
-    amount: float
+    amount: Money
 
 
 class CategoryTotal(BaseModel):
     category: Category
-    amount: float
+    amount: Money
 
 
 class NoteInput(BaseModel):

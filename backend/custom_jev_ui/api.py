@@ -3,6 +3,7 @@ import json
 import logging
 import os
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from typing import Any
 
 import httpx
@@ -111,6 +112,7 @@ def catalog() -> dict[str, Any]:
                 "id": operation.id,
                 "method": operation.method,
                 "description": operation.description,
+                "fields": [asdict(field) for field in operation.fields],
                 "requestFields": [{"name": field.name, "kind": field.kind} for field in operation.request_fields],
             }
             for operation in operations.values()

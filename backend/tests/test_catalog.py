@@ -38,3 +38,9 @@ def _toy_openapi() -> dict:
     from custom_jev_ui.toy_api import app
 
     return app.openapi()
+
+
+def test_currency_metadata_comes_from_the_schema() -> None:
+    fields = {field.name: field.currency for field in parse_openapi(_toy_openapi())["listTransactions"].fields}
+    assert fields["amount"] == "USD"
+    assert fields["date"] is None

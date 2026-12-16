@@ -20,15 +20,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { formatter } from '../lib/format'
 import type { Catalog, PlanNode } from '../lib/types'
 
 const palette = ['#635bff', '#27b4a8', '#f2a75b', '#eb7189', '#7f93c7']
-
-function value(item: unknown): string {
-  if (typeof item === 'number') return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(item)
-  if (item === null || item === undefined) return '—'
-  return String(item)
-}
 
 type RendererProps = {
   composition?: string
@@ -65,23 +60,24 @@ function Content({ node, data, catalog, drafts, actionResults, onDraftChange, on
       {actionResults[node.id] && <p role="status">{actionResults[node.id]}</p>}
     </form>
   }
+  const format = formatter(catalog, node.operationId)
   if (data && typeof data === 'object' && 'error' in data) {
-    return <div className="state">{value(data.error)}</div>
+    return <div className="state">{format(data.error)}</div>
   }
   if (data === undefined) return <div className="state">Waiting for data</div>
   if (node.type === 'metrics' && data && !Array.isArray(data) && typeof data === 'object') {
     return <div className="metrics">{Object.entries(data).map(([key, metric]) => (
-      <div className="metric" key={key}><span>{key.replaceAll('_', ' ')}</span><strong>{value(metric)}</strong></div>
+      <div className="metric" key={key}><span>{key.replaceAll('_', ' ')}</span><strong>{format(metric, key)}</strong></div>
     ))}</div>
   }
   if (node.type === 'detail' && data && !Array.isArray(data) && typeof data === 'object') {
     return <div className="details">{Object.entries(data).map(([key, item]) => (
-      <div key={key}><span>{key.replaceAll('_', ' ')}</span><strong>{value(item)}</strong></div>
+      <div key={key}><span>{key.replaceAll('_', ' ')}</span><strong>{format(item, key)}</strong></div>
     ))}</div>
   }
   if (!Array.isArray(data) || data.length === 0) return <div className="state">No matching data for this view.</div>
   const rows = data as Record<string, unknown>[]
-  if (node.type === 'table' || node.type === 'list' || node.type === 'cards' || node.type === 'timeline') return <DataExplorer rows={rows} variant={node.type} inspection={inspection} />
+  if (node.type === 'table' || node.type === 'list' || node.type === 'cards' || node.type === 'timeline') return <DataExplorer rows={rows} variant={node.type} inspection={inspection} format={format} />
   const x = node.fields.x
   const y = node.fields.y
   if (!x || !y) return <div className="state">This chart has no compatible fields.</div>
@@ -90,18 +86,18 @@ function Content({ node, data, catalog, drafts, actionResults, onDraftChange, on
     return <div className="chart" role="img" aria-label={`${node.title} donut chart`}><ResponsiveContainer width="100%" height="100%"><PieChart>
       <Pie data={chartRows} dataKey={y} nameKey={x} innerRadius={66} outerRadius={108} paddingAngle={3} isAnimationActive={false}>
         {chartRows.map((_, index) => <Cell key={index} fill={palette[index % palette.length]} />)}
-      </Pie><Tooltip /><Legend iconType="circle" iconSize={8} /></PieChart></ResponsiveContainer></div>
+      </Pie><Tooltip formatter={item => format(item, y)} /><Legend iconType="circle" iconSize={8} /></PieChart></ResponsiveContainer></div>
   }
   if (node.type === 'bar-chart') {
     return <div className="chart" role="img" aria-label={`${node.title} bar chart`}><ResponsiveContainer width="100%" height="100%"><BarChart data={chartRows} margin={{ top: 12, right: 12, bottom: 8, left: 0 }}>
-      <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip /><Bar dataKey={y} fill="var(--accent)" radius={[5, 5, 0, 0]} isAnimationActive={false} /></BarChart></ResponsiveContainer></div>
+      <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip formatter={item => format(item, y)} /><Bar dataKey={y} fill="var(--accent)" radius={[5, 5, 0, 0]} isAnimationActive={false} /></BarChart></ResponsiveContainer></div>
   }
   if (node.type === 'area-chart') {
     return <div className="chart" role="img" aria-label={`${node.title} area chart`}><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartRows} margin={{ top: 12, right: 12, bottom: 8, left: 0 }}>
-      <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip /><Area dataKey={y} stroke="var(--accent)" fill="var(--accent-soft)" strokeWidth={3} isAnimationActive={false} /></AreaChart></ResponsiveContainer></div>
+      <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip formatter={item => format(item, y)} /><Area dataKey={y} stroke="var(--accent)" fill="var(--accent-soft)" strokeWidth={3} isAnimationActive={false} /></AreaChart></ResponsiveContainer></div>
   }
   return <div className="chart" role="img" aria-label={`${node.title} line chart`}><ResponsiveContainer width="100%" height="100%"><LineChart data={chartRows} margin={{ top: 12, right: 12, bottom: 8, left: 0 }}>
-    <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip /><Line dataKey={y} stroke="var(--accent)" strokeWidth={3} dot={false} isAnimationActive={false} /></LineChart></ResponsiveContainer></div>
+    <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey={x} tickLine={false} axisLine={false} minTickGap={36} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} /><Tooltip formatter={item => format(item, y)} /><Line dataKey={y} stroke="var(--accent)" strokeWidth={3} dot={false} isAnimationActive={false} /></LineChart></ResponsiveContainer></div>
 }
 
 export default function Renderer({ composition = 'grid', inspection, components, data, catalog, drafts, actionResults, onDraftChange, onAction }: RendererProps) {
