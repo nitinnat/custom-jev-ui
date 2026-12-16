@@ -25,6 +25,15 @@ def parameter_options(parameter: Any, request: str) -> dict[str, tuple[Any, str]
     return options
 
 
+def sort_options(operation: Operation) -> dict[str, tuple[dict[str, str] | None, str]]:
+    options: dict[str, tuple[dict[str, str] | None, str]] = {"service": (None, "Keep the order returned by the service.")}
+    for field in operation.fields:
+        if field.kind in {"number", "date"}:
+            options[f"{field.name}_desc"] = ({"field": field.name, "direction": "desc"}, f"Largest or latest {field.name} first.")
+            options[f"{field.name}_asc"] = ({"field": field.name, "direction": "asc"}, f"Smallest or earliest {field.name} first.")
+    return options
+
+
 async def make_plan(
     request: str,
     previous: dict[str, Any] | None,
@@ -129,6 +138,16 @@ async def make_plan(
                 instructions=f"For operation {operation.id} ({operation.description}), what value should parameter {parameter.name} use for `latest_request`?",
                 criteria={name: description for name, (_, description) in options.items()},
             )
+    sort_map: dict[str, dict[str, tuple[dict[str, str] | None, str]]] = {}
+    for operation in operations.values():
+        options = sort_options(operation)
+        if operation.mutates or operation.response_kind != "array" or len(options) < 2:
+            continue
+        sort_map[operation.id] = options
+        questions[f"sort_{operation.id}"] = Choice(
+            instructions=f"How should records from {operation.description} be ordered for `latest_request`? Pick a field only when the request implies an order such as largest, smallest, newest, or oldest.",
+            criteria={name: description for name, (_, description) in options.items()},
+        )
 
     logger.info("[MAKE_PLAN] questions=%s candidates=%s", len(questions), len(choices))
     async with AsyncTypeSafeClient(model="jev-latest") as client:
@@ -166,6 +185,7 @@ async def make_plan(
         if value is not None:
             params_by_operation.setdefault(operation_id, {})[name] = value
 
+    sorts = {operation_id: options[response.choices[f"sort_{operation_id}"].choice][0] for operation_id, options in sort_map.items()}
     nodes = []
     used_views: set[tuple[str, str]] = set()
     for candidate, _, _, width, height, treatment in selected:
@@ -183,6 +203,7 @@ async def make_plan(
             "fields": {"x": candidate.x_field, "y": candidate.y_field},
             "layout": {"order": len(nodes) + 1, "width": width, "height": height},
             "treatment": treatment,
+            "sort": sorts.get(candidate.operation_id) if family == "rows" else None,
         })
         if len(nodes) == (12 if presentation_intent else 6):
             break

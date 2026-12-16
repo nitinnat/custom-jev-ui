@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from custom_jev_ui.catalog import Operation, candidates, parse_openapi
-from custom_jev_ui.planner import make_plan
+from custom_jev_ui.planner import make_plan, sort_options
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -68,6 +68,8 @@ def validate(plan: dict[str, Any]) -> None:
         allowed_params = {parameter.name for parameter in operation.parameters}
         if not set(node["parameters"]) <= allowed_params:
             raise ValueError(f"Invalid parameters for {operation.id}")
+        if node.get("sort") not in [value for value, _ in sort_options(operation).values()]:
+            raise ValueError(f"Invalid sort for {operation.id}")
         if node["layout"]["width"] not in {"third", "half", "full"}:
             raise ValueError("Invalid component width")
 

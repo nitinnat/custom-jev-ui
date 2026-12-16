@@ -5,11 +5,12 @@ import { Input } from './ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from './ui/sheet'
 import type { Format } from '../lib/format'
+import type { PlanNode } from '../lib/types'
 
-export default function DataExplorer({ rows, variant, inspection = 'dialog', portal, format }: { rows: Record<string, unknown>[]; variant: 'table' | 'list' | 'cards' | 'timeline'; inspection?: string; portal: HTMLElement | null; format: Format }) {
+export default function DataExplorer({ rows, variant, inspection = 'dialog', portal, format, sort }: { rows: Record<string, unknown>[]; variant: 'table' | 'list' | 'cards' | 'timeline'; inspection?: string; portal: HTMLElement | null; format: Format; sort?: PlanNode['sort'] }) {
   const [query, setQuery] = useState('')
-  const [sortField, setSortField] = useState('')
-  const [descending, setDescending] = useState(false)
+  const [sortField, setSortField] = useState(sort?.field ?? '')
+  const [descending, setDescending] = useState(sort?.direction === 'desc')
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null)
   const columns = Object.keys(rows[0] ?? {})

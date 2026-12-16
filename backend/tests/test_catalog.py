@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from custom_jev_ui.catalog import candidates, parse_openapi
-from custom_jev_ui.planner import parameter_options
+from custom_jev_ui.planner import parameter_options, sort_options
 
 
 def test_unrelated_service_uses_the_same_catalog_path() -> None:
@@ -44,3 +44,10 @@ def test_currency_metadata_comes_from_the_schema() -> None:
     fields = {field.name: field.currency for field in parse_openapi(_toy_openapi())["listTransactions"].fields}
     assert fields["amount"] == "USD"
     assert fields["date"] is None
+
+
+def test_sort_options_cover_orderable_fields_only() -> None:
+    options = sort_options(parse_openapi(_toy_openapi())["listTransactions"])
+    assert options["amount_desc"][0] == {"field": "amount", "direction": "desc"}
+    assert options["service"][0] is None
+    assert not any(name.startswith(("merchant", "category")) for name in options)

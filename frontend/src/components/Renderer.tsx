@@ -79,7 +79,7 @@ function Content({ node, data, catalog, drafts, actionResults, onDraftChange, on
   }
   if (!Array.isArray(data) || data.length === 0) return <div className="state">No matching data for this view.</div>
   const rows = data as Record<string, unknown>[]
-  if (node.type === 'table' || node.type === 'list' || node.type === 'cards' || node.type === 'timeline') return <DataExplorer rows={rows} variant={node.type} inspection={inspection} portal={portal} format={format} />
+  if (node.type === 'table' || node.type === 'list' || node.type === 'cards' || node.type === 'timeline') return <DataExplorer key={JSON.stringify(node.sort)} rows={rows} variant={node.type} sort={node.sort} inspection={inspection} portal={portal} format={format} />
   const x = node.fields.x
   const y = node.fields.y
   if (!x || !y) return <div className="state">This chart has no compatible fields.</div>

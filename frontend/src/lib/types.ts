@@ -7,6 +7,7 @@ export type PlanNode = {
   fields: { x: string | null; y: string | null }
   layout: { order: number; width: 'third' | 'half' | 'full'; height: string }
   treatment?: 'standard' | 'explore' | 'spotlight' | 'compact'
+  sort?: { field: string; direction: 'asc' | 'desc' } | null
 }
 
 export type Plan = {
