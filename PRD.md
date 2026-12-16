@@ -1,4 +1,4 @@
-# Adaptive UI — Product Requirements
+# Custom Jev UI — Product Requirements
 
 ## Product goal
 

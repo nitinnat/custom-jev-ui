@@ -81,7 +81,7 @@ export default function App() {
     <input aria-label="Ask Custom Jev UI" placeholder="Describe the experience you want..." value={draft} onChange={event => setDraft(event.target.value)} />
     <button type="submit" disabled={loading || !draft.trim()} aria-label="Send request">{loading ? <LoaderCircle className="spin" size={19} /> : <Send size={19} />}</button>
   </form>
-  const brand = <div className="brand"><span className="brand-mark"><Blocks size={22} /></span><span>block<span>ui</span></span></div>
+  const brand = <div className="brand"><span className="brand-mark"><Blocks size={22} /></span><span>Custom Jev <span>UI</span></span></div>
   const nav = <nav className="navigation" aria-label="Workspace navigation">
     <button onClick={reset}><Plus size={18} /><span>New canvas</span></button>
     <button onClick={() => setShowInspector(value => !value)}><Command size={18} /><span>Decision inspector</span></button>

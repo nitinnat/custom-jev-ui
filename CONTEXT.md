@@ -1,4 +1,4 @@
-# Adaptive UI
+# Custom Jev UI
 
 A production-grade, reusable product that assembles a user-facing interface at runtime for an existing backend service, based on a user's request and the operations that service exposes. A toy backend is used to exercise the product, not to define its architecture or feature ceiling.
 

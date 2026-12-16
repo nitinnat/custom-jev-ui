@@ -1,4 +1,4 @@
-# Adaptive UI — Technical Design
+# Custom Jev UI — Technical Design
 
 ## Status and handoff
 
